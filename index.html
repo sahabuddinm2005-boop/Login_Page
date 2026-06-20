@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+    }
+
+    .container {
+      width: 380px;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    .input-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #219150;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .links a {
+      color: #27ae60;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .panel {
+      text-align: center;
+    }
+
+    .panel h2 {
+      color: #27ae60;
+    }
+
+    .logout {
+      background: #e74c3c;
+    }
+
+    .logout:hover {
+      background: #c0392b;
+    }
+
+    .msg {
+      text-align: center;
+      margin-top: 10px;
+      font-weight: bold;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <h2>Login Page</h2>
+
+      <div class="input-group">
+        <label>Select Role</label>
+        <select id="role">
+          <option value="">-- Select Panel --</option>
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+          <option value="worker">Worker</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="Enter email">
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password">
+      </div>
+
+      <button onclick="login()">Login</button>
+
+      <div class="links">
+        <a onclick="showForgot()">Forgot Password?</a>
+        <br><br>
+        <a onclick="showRegister()">Create New Account</a>
+      </div>
+
+      <p class="msg" id="loginMsg"></p>
+    </div>
+
+    <!-- Forgot Password Form -->
+    <div id="forgotForm" class="hidden">
+      <h2>Forgot Password</h2>
+
+      <div class="input-group">
+        <label>Enter Registered Email</label>
+        <input type="email" id="forgotEmail" placeholder="Enter your email">
+      </div>
+
+      <button onclick="forgotPassword()">Reset Password</button>
+
+      <div class="links">
+        <a onclick="showLogin()">Back to Login</a>
+      </div>
+
+      <p class="msg" id="forgotMsg"></p>
+    </div>
+
+    <!-- Register Form -->
+    <div id="registerForm" class="hidden">
+      <h2>Create Account</h2>
+
+      <div class="input-group">
+        <label>Select Role</label>
+        <select id="registerRole">
+          <option value="">-- Select Role --</option>
+          <option value="user">User</option>
+          <option value="worker">Worker</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Name</label>
+        <input type="text" id="registerName" placeholder="Enter name">
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="registerEmail" placeholder="Enter email">
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="registerPassword" placeholder="Create password">
+      </div>
+
+      <button onclick="register()">Register</button>
+
+      <div class="links">
+        <a onclick="showLogin()">Back to Login</a>
+      </div>
+
+      <p class="msg" id="registerMsg"></p>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="panel hidden">
+      <h2>Admin Panel</h2>
+      <p>Welcome Admin</p>
+      <button onclick="manageUsers()">Manage Users</button>
+      <button onclick="viewReports()">View Reports</button>
+      <button onclick="settings()">Settings</button>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- User Panel -->
+    <div id="userPanel" class="panel hidden">
+      <h2>User Panel</h2>
+      <p>Welcome User</p>
+      <button onclick="viewProfile()">View Profile</button>
+      <button onclick="placeRequest()">Place Request</button>
+      <button onclick="trackStatus()">Track Status</button>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- Worker Panel -->
+    <div id="workerPanel" class="panel hidden">
+      <h2>Worker Panel</h2>
+      <p>Welcome Worker</p>
+      <button onclick="viewTasks()">View Tasks</button>
+      <button onclick="updateWork()">Update Work Status</button>
+      <button onclick="workerProfile()">Worker Profile</button>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Demo login data
+    const users = [
+      {
+        role: "admin",
+        email: "admin@gmail.com",
+        password: "admin123"
+      },
+      {
+        role: "user",
+        email: "user@gmail.com",
+        password: "user123"
+      },
+      {
+        role: "worker",
+        email: "worker@gmail.com",
+        password: "worker123"
+      }
+    ];
+
+    function hideAll() {
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("forgotForm").classList.add("hidden");
+      document.getElementById("registerForm").classList.add("hidden");
+      document.getElementById("adminPanel").classList.add("hidden");
+      document.getElementById("userPanel").classList.add("hidden");
+      document.getElementById("workerPanel").classList.add("hidden");
+    }
+
+    function showLogin() {
+      hideAll();
+      document.getElementById("loginForm").classList.remove("hidden");
+    }
+
+    function showForgot() {
+      hideAll();
+      document.getElementById("forgotForm").classList.remove("hidden");
+    }
+
+    function showRegister() {
+      hideAll();
+      document.getElementById("registerForm").classList.remove("hidden");
+    }
+
+    function login() {
+      const role = document.getElementById("role").value;
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      const msg = document.getElementById("loginMsg");
+
+      if (role === "" || email === "" || password === "") {
+        msg.innerText = "Please fill all fields.";
+        return;
+      }
+
+      const validUser = users.find(user =>
+        user.role === role &&
+        user.email === email &&
+        user.password === password
+      );
+
+      if (validUser) {
+        hideAll();
+
+        if (role === "admin") {
+          document.getElementById("adminPanel").classList.remove("hidden");
+        } 
+        else if (role === "user") {
+          document.getElementById("userPanel").classList.remove("hidden");
+        } 
+        else if (role === "worker") {
+          document.getElementById("workerPanel").classList.remove("hidden");
+        }
+      } else {
+        msg.innerText = "Invalid role, email or password.";
+      }
+    }
+
+    function forgotPassword() {
+      const email = document.getElementById("forgotEmail").value;
+      const msg = document.getElementById("forgotMsg");
+
+      if (email === "") {
+        msg.style.color = "red";
+        msg.innerText = "Please enter your email.";
+        return;
+      }
+
+      const checkEmail = users.find(user => user.email === email);
+
+      if (checkEmail) {
+        msg.style.color = "green";
+        msg.innerText = "Password reset link sent to your email.";
+      } else {
+        msg.style.color = "red";
+        msg.innerText = "Email not found.";
+      }
+    }
+
+    function register() {
+      const role = document.getElementById("registerRole").value;
+      const name = document.getElementById("registerName").value;
+      const email = document.getElementById("registerEmail").value;
+      const password = document.getElementById("registerPassword").value;
+      const msg = document.getElementById("registerMsg");
+
+      if (role === "" || name === "" || email === "" || password === "") {
+        msg.style.color = "red";
+        msg.innerText = "Please fill all fields.";
+        return;
+      }
+
+      if (password.length < 6) {
+        msg.style.color = "red";
+        msg.innerText = "Password must be at least 6 characters.";
+        return;
+      }
+
+      users.push({
+        role: role,
+        email: email,
+        password: password
+      });
+
+      msg.style.color = "green";
+      msg.innerText = "Account created successfully. Now login.";
+    }
+
+    function logout() {
+      alert("Logout successful");
+      showLogin();
+    }
+
+    // Admin panel buttons
+    function manageUsers() {
+      alert("Admin can manage users here.");
+    }
+
+    function viewReports() {
+      alert("Admin can view reports here.");
+    }
+
+    function settings() {
+      alert("Admin settings page open.");
+    }
+
+    // User panel buttons
+    function viewProfile() {
+      alert("User profile opened.");
+    }
+
+    function placeRequest() {
+      alert("User request placed.");
+    }
+
+    function trackStatus() {
+      alert("Tracking status opened.");
+    }
+
+    // Worker panel buttons
+    function viewTasks() {
+      alert("Worker tasks opened.");
+    }
+
+    function updateWork() {
+      alert("Work status updated.");
+    }
+
+    function workerProfile() {
+      alert("Worker profile opened.");
+    }
+  </script>
+
+</body>
+</html>
